@@ -22,16 +22,26 @@ export default function MatchList({ initial, day, poll = false, empty = 'Aucun m
   const [data, setData] = useState(initial);
   const [at, setAt] = useState(null);
 
+  // Nouvelles données envoyées par le serveur (changement de jour, rafraîchissement).
+  useEffect(() => { setData(initial); }, [initial]);
+
   useEffect(() => {
     if (!poll) return undefined;
+    let stop = false;
     const tick = async () => {
       try {
         const r = await fetch(`/api/matches?day=${day}`, { cache: 'no-store' });
-        if (r.ok) { setData(await r.json()); setAt(new Date()); }
+        if (!r.ok) return;
+        const next = await r.json();
+        // En cas d'erreur passagère, on garde les derniers scores affichés.
+        if (!stop && !next.error) { setData(next); setAt(new Date()); }
       } catch {}
     };
-    const id = setInterval(tick, 60000);
-    return () => clearInterval(id);
+    setAt(new Date());
+    const id = setInterval(tick, 30000);
+    const onShow = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { stop = true; clearInterval(id); document.removeEventListener('visibilitychange', onShow); };
   }, [poll, day]);
 
   if (data.error) return <DataNotice error={data.error} />;
@@ -45,7 +55,7 @@ export default function MatchList({ initial, day, poll = false, empty = 'Aucun m
       {poll && (
         <p className="upd">
           {liveCount ? <><b className="dot" /> {liveCount} match{liveCount > 1 ? 's' : ''} en cours</> : 'Pas de match en cours'}
-          {' · '}mise à jour automatique toutes les minutes{at ? ` (dernière à ${at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})` : ''}
+          {' · '}mise à jour automatique toutes les 30 secondes{at ? ` (dernière à ${at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})` : ''}
         </p>
       )}
       {groups.map(({ l, ms }) => (

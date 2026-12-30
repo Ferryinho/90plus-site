@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMatch, statusLabel, longDate, kickoff, LIVE, leagueByCode } from '../../../lib/football';
 import DataNotice from '../../../components/DataNotice';
+import AutoRefresh from '../../../components/AutoRefresh';
 
-export const revalidate = 60;
+export const revalidate = 30;
 export const metadata = { title: 'Match' };
 
 export default async function Match({ params }) {
@@ -19,6 +20,7 @@ export default async function Match({ params }) {
   const goals = (m.goals || []).slice().sort((a, b) => (a.minute || 0) - (b.minute || 0));
   return (
     <div className="wrap page">
+      {(live || ['TIMED', 'SCHEDULED'].includes(m.status)) && <AutoRefresh />}
       <span className="eb">{m.competition?.name}{m.matchday ? ` · ${m.matchday}e journée` : ''}</span>
       <h1 className="ttl">{m.homeTeam?.shortName} – {m.awayTeam?.shortName}</h1>
       <p className="lead">{longDate(m.utcDate)}, {kickoff(m.utcDate)}{m.venue ? ` · ${m.venue}` : ''}</p>

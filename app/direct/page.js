@@ -3,7 +3,7 @@ import { getMatches, parisDate, longDate } from '../../lib/football';
 import MatchList from '../../components/MatchList';
 
 export const metadata = { title: 'Direct et scores' };
-export const revalidate = 60;
+export const revalidate = 30;
 
 const DAYS = [['hier', 'Hier', -1], ['', "Aujourd'hui", 0], ['demain', 'Demain', 1]];
 

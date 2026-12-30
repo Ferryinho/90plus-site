@@ -6,7 +6,7 @@ import ArticleCard from '../components/ArticleCard';
 import DataNotice from '../components/DataNotice';
 import { SITE } from '../lib/site';
 
-export const revalidate = 60;
+export const revalidate = 30;
 
 export default async function Home() {
   const day = parisDate();
